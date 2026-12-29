@@ -1,9 +1,10 @@
+// A ogni modifica dell'app va aumentato il numero in CACHE: i telefoni scaricano tutto e si aggiornano da soli.
 // Offline: risponde subito dalla copia salvata e intanto la aggiorna per l'apertura successiva.
 const PREFISSO = 'raccolta-';
-const CACHE = `${PREFISSO}v1`;
+const CACHE = `${PREFISSO}v2`;
 const FILE = [
-  './', 'stile.css', 'app.js', 'logica.js', 'calendar.json', 'manifest.webmanifest',
-  'font/archivo.woff2', 'icone/icona-180.png', 'icone/icona-192.png', 'icone/icona-512.png',
+  './', 'stile.css', 'tema.js', 'app.js', 'logica.js', 'calendar.json', 'manifest.webmanifest',
+  'font/atkinson.woff2', 'icone/icona-180.png', 'icone/icona-192.png', 'icone/icona-512.png',
 ];
 
 self.addEventListener('install', e => {
@@ -13,10 +14,16 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  // Il dominio è condiviso con altri siti: tocca solo le proprie copie.
-  e.waitUntil(caches.keys()
-    .then(k => Promise.all(k.filter(n => n.startsWith(PREFISSO) && n !== CACHE).map(n => caches.delete(n))))
-    .then(() => self.clients.claim()));
+  e.waitUntil((async () => {
+    // Il dominio è condiviso con altri siti: tocca solo le proprie copie.
+    const vecchie = (await caches.keys()).filter(n => n.startsWith(PREFISSO) && n !== CACHE);
+    await Promise.all(vecchie.map(n => caches.delete(n)));
+    await self.clients.claim();
+    if (!vecchie.length) return;
+    // Era un aggiornamento: ricarica le pagine aperte, così si vede subito la versione nuova.
+    // Senza attendere: la navigazione aspetta la fine di questa attivazione.
+    for (const c of await self.clients.matchAll({ type: 'window' })) c.navigate(c.url).catch(() => {});
+  })());
 });
 
 self.addEventListener('fetch', e => {

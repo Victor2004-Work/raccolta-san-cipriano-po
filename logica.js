@@ -1,16 +1,13 @@
-// Regole del calendario. Le date sono testi "AAAA-MM-GG", le ore minuti dalla mezzanotte di Roma.
-
-export const FINE_ESPOSIZIONE = 5 * 60 + 30;
-export const INIZIO_ESPOSIZIONE = 19 * 60 + 30;
+// Regole del calendario. Le date sono testi "AAAA-MM-GG".
+// Per tutto il giorno vale la sera di oggi, cioè il ritiro di domani. Si cambia a mezzanotte, ora di Roma.
 
 const formatoRoma = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'Europe/Rome', hourCycle: 'h23',
-  year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+  timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit',
 });
 
-export function oraDiRoma(istante) {
+export function oggiARoma(istante) {
   const p = Object.fromEntries(formatoRoma.formatToParts(istante).map(x => [x.type, x.value]));
-  return { data: `${p.year}-${p.month}-${p.day}`, minuti: Number(p.hour) * 60 + Number(p.minute) };
+  return `${p.year}-${p.month}-${p.day}`;
 }
 
 export function piuGiorni(data, n) {
@@ -19,37 +16,36 @@ export function piuGiorni(data, n) {
   return d.toISOString().slice(0, 10);
 }
 
-// Ora simulata, es. "2027-01-05T20:00". Restituisce null se non è valida.
-export function leggiProva(testo) {
-  const m = /^(\d{4}-\d\d-\d\d)T([01]\d|2[0-3]):([0-5]\d)$/.exec(testo ?? '');
-  if (!m || Number.isNaN(Date.parse(m[1])) || piuGiorni(m[1], 0) !== m[1]) return null;
-  return { data: m[1], minuti: Number(m[2]) * 60 + Number(m[3]) };
+export function leggiGiorno(testo) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(testo ?? '') || Number.isNaN(Date.parse(testo))) return null;
+  return piuGiorni(testo, 0) === testo ? testo : null;
 }
 
-// rifiuti: lista, vuota se quel giorno non passa nessuno, null se la data è fuori dal calendario.
-export function statoDellaSera(calendario, sera) {
+// tipo: 'raccolta' | 'niente' | 'inizio' (calendario non ancora partito) | 'fine' (dati esauriti)
+export function situazione(calendario, sera) {
+  const date = Object.keys(calendario).sort();
   const ritiro = piuGiorni(sera, 1);
-  const seguente = Object.keys(calendario).sort().find(d => d > ritiro && calendario[d].length);
+  const rifiuti = calendario[ritiro] ?? [];
+  const seguente = date.find(d => d > ritiro && calendario[d].length);
   return {
-    sera, ritiro,
-    rifiuti: calendario[ritiro] ?? null,
+    tipo: rifiuti.length ? 'raccolta' : sera < date[0] ? 'inizio' : ritiro > date.at(-1) ? 'fine' : 'niente',
+    sera, ritiro, rifiuti,
     prossimo: seguente
-      ? { ritiro: seguente, sera: piuGiorni(seguente, -1), rifiuti: calendario[seguente] }
+      ? { sera: piuGiorni(seguente, -1), ritiro: seguente, rifiuti: calendario[seguente] }
       : null,
   };
 }
 
-export function stato(calendario, { data, minuti }) {
-  const ancoraInTempo = minuti < FINE_ESPOSIZIONE;
-  return {
-    fase: ancoraInTempo ? 'adesso' : 'stasera',
-    ...statoDellaSera(calendario, ancoraInTempo ? piuGiorni(data, -1) : data),
-  };
-}
-
-export function prossimeSere(calendario, dallaSera, quante) {
-  return Array.from({ length: quante }, (_, i) => {
+// Le sere senza raccolta, una di seguito all'altra, diventano una voce sola.
+export function prossimiGiorni(calendario, dallaSera, quante) {
+  const voci = [];
+  for (let i = 0; i < quante; i++) {
     const sera = piuGiorni(dallaSera, i);
-    return { sera, rifiuti: calendario[piuGiorni(sera, 1)] ?? null };
-  });
+    const rifiuti = calendario[piuGiorni(sera, 1)];
+    if (!rifiuti) break;
+    const ultima = voci.at(-1);
+    if (ultima && !rifiuti.length && !ultima.rifiuti.length) ultima.al = sera;
+    else voci.push({ dal: sera, al: sera, rifiuti });
+  }
+  return voci;
 }

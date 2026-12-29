@@ -6,7 +6,7 @@
 <title>Cosa porto fuori?</title>
 <meta name="description" content="Raccolta differenziata di San Cipriano Po, anno 2027: cosa portare fuori stasera.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#e8eef3">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,28 +14,97 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone/icona-192.png">
 <link rel="apple-touch-icon" href="icone/icona-180.png">
-<link rel="preload" href="font/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="font/atkinson.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Prima dello stile: così la pagina non lampeggia nel tema sbagliato -->
+<script src="tema.js"></script>
 <link rel="stylesheet" href="stile.css">
 </head>
 <body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-CARTA" viewBox="0 0 64 64">
+    <path class="p" d="M14 7h28l12 12v34a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V11a4 4 0 0 1 4-4z"/>
+    <path class="l" d="M42 7v8a4 4 0 0 0 4 4h8"/>
+    <path class="s" d="M18 24h12v11H18z"/>
+    <path class="l" d="M36 27h10M36 34h10M18 42h28M18 49h19"/>
+  </symbol>
+  <symbol id="i-PLASTICA" viewBox="0 0 64 64">
+    <path class="p" d="M26 13h12v4c0 5 9 7 9 16v23a5 5 0 0 1-5 5H22a5 5 0 0 1-5-5V33c0-9 9-11 9-16z"/>
+    <path class="s" d="M25 3h14a1.5 1.5 0 0 1 1.5 1.500V11a1.5 1.5 0 0 1-1.5 1.500H25a1.5 1.5 0 0 1-1.5-1.500V4.500A1.5 1.5 0 0 1 25 3z"/>
+    <path class="s" d="M17 36c5-4 10 4 15 0s10 4 15 0v11c-5 4-10-4-15 0s-10-4-15 0z"/>
+    <path class="l" d="M25 54h14"/>
+  </symbol>
+  <symbol id="i-UMIDO" viewBox="0 0 64 64">
+    <path class="p" d="M32 18c-5-5-13-5-17 0-3 4-1 9 3 11 7 4 7 11 0 15-4 2-6 7-3 11 4 5 11 6 17 2 6 4 13 3 17-2 3-4 1-9-3-11-7-4-7-11 0-15 4-2 6-7 3-11-4-5-12-5-17 0z"/>
+    <path class="l" d="M32 18c0-6 1-9 4-13"/>
+    <path class="s" d="M37 11c3-6 9-8 15-6-2 6-8 9-15 6z"/>
+    <path class="s" d="M28.5 32c2 2 2.5 5 1 8-2.5-2-3-5-1-8zM35.5 32c-2 2-2.5 5-1 8 2.5-2 3-5 1-8z"/>
+  </symbol>
+  <symbol id="i-VERDE" viewBox="0 0 64 64">
+    <path class="l" d="M32 61V22"/>
+    <path class="p" d="M32 32c-10-8-10-18 0-28 10 10 10 20 0 28z"/>
+    <path class="p" d="M32 48C18 49 9 41 8 27c14-1 23 7 24 21z"/>
+    <path class="p" d="M32 55c14 1 23-7 24-21-14-1-23 7-24 21z"/>
+    <path class="l" d="M32 25v-9M25 41l-7-6M39 48l7-6"/>
+  </symbol>
+  <symbol id="i-INDIFFERENZIATO" viewBox="0 0 64 64">
+    <path class="p" d="M25 21C22 28 8 35 8 48c0 9 8 12 24 12s24-3 24-12c0-13-14-20-17-27z"/>
+    <path class="p" d="M25 21c-1-6-5-9-8-14 5 1 7-1 10-3 2 2 3 2.5 5 2.500S35 6 37 4c3 2 5 4 10 3-3 5-7 8-8 14z"/>
+    <path class="l" stroke-width="6" d="M23 21h18"/>
+    <path class="l" d="M23 32c-4 4-7 8-7 14M33 31c1 4 1 8 0 12"/>
+  </symbol>
+  <symbol id="i-niente" viewBox="0 0 64 64">
+    <path fill="currentColor" d="M53 40A24 24 0 1 1 27 7a19 19 0 0 0 26 33z"/>
+    <path fill="currentColor" d="M47 8c1 5 3 7 8 8-5 1-7 3-8 8-1-5-3-7-8-8 5-1 7-3 8-8z"/>
+  </symbol>
+  <symbol id="i-tema" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/>
+    <path fill="currentColor" d="M12 3a9 9 0 0 1 0 18z"/>
+  </symbol>
+  <symbol id="i-chiaro" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="4.8" fill="currentColor"/>
+    <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 1.800v2.400M12 19.800v2.400M1.8 12h2.400M19.8 12h2.400M4.8 4.800l1.7 1.700M17.5 17.500l1.7 1.700M4.8 19.200l1.7-1.700M17.5 6.500l1.7-1.7"/>
+  </symbol>
+  <symbol id="i-scuro" viewBox="0 0 24 24">
+    <path fill="currentColor" d="M20.5 14.500A9 9 0 1 1 10 3a7.2 7.2 0 0 0 10.5 11.500z"/>
+  </symbol>
+</svg>
+
 <main>
-  <p id="prova" hidden></p>
-  <section id="principale" aria-live="polite">
-    <noscript>Per vedere il calendario serve JavaScript attivo.</noscript>
+  <div id="schermo">
+    <p id="prova" hidden></p>
+    <header>
+      <p id="oggi"></p>
+      <button type="button" id="apri-tema" class="chiaro" aria-haspopup="dialog">
+        <svg aria-hidden="true"><use href="#i-tema"/></svg>Tema
+      </button>
+    </header>
+    <section id="principale" aria-live="polite">
+      <noscript>Per vedere il calendario serve JavaScript attivo.</noscript>
+    </section>
+  </div>
+  <section id="prossimi" hidden>
+    <h2>Prossimi giorni</h2>
+    <ol id="lista"></ol>
   </section>
-  <section id="elenco" hidden>
-    <h2 id="titolo-elenco"></h2>
-    <ol id="sere"></ol>
-    <p class="fonte">San Cipriano Po, calendario 2027.<br>Si espone dalle 19:30 della sera prima alle 05:30 del giorno di ritiro.</p>
-  </section>
+  <p id="fonte" hidden>Calendario 2027 di San Cipriano Po.<br>Per gli orari vale il foglio del Comune.</p>
 </main>
+
 <nav id="comandi" aria-label="Scelta della data" hidden>
-  <button type="button" id="torna" hidden>Torna a stasera</button>
+  <button type="button" id="torna" class="chiaro" hidden>Torna a stasera</button>
   <div class="scegli">
     <span aria-hidden="true">Scegli una data</span>
     <input type="date" id="data" aria-label="Scegli una data: vedrai cosa portare fuori quella sera">
   </div>
 </nav>
+
+<dialog id="scelta-tema" aria-labelledby="titolo-tema">
+  <h2 id="titolo-tema">Tema</h2>
+  <button type="button" data-scelta="chiaro"><svg aria-hidden="true"><use href="#i-chiaro"/></svg><span>Chiaro</span></button>
+  <button type="button" data-scelta="scuro"><svg aria-hidden="true"><use href="#i-scuro"/></svg><span>Scuro</span></button>
+  <button type="button" data-scelta="automatico"><svg aria-hidden="true"><use href="#i-tema"/></svg><span>Automatico<small>Come il telefono</small></span></button>
+</dialog>
+
 <script type="module" src="app.js"></script>
 </body>
 </html>

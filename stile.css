@@ -1,128 +1,229 @@
 @font-face {
-  font-family: Archivo;
-  src: url(font/archivo.woff2) format("woff2");
-  font-weight: 100 900;
-  font-stretch: 62% 125%;
+  font-family: Atkinson;
+  src: url(font/atkinson.woff2) format("woff2");
+  font-weight: 200 800;
   font-display: swap;
 }
 
 :root {
   color-scheme: light;
-  --inchiostro: #000;
-  --umido: #ff9d1c;
-  --carta: #86d0f5;
-  --plastica: #ffe02e;
-  --verde: #74cb6e;
-  --indifferenziato: #b7bbbf;
-  --margine: max(1.25rem, env(safe-area-inset-left), env(safe-area-inset-right), calc((100vw - 38rem) / 2));
+  --fondo: #e8eef3;
+  --piano: #fff;
+  --testo: #14202b;
+  --testo-2: #465664;
+  --bordo: #71808d;
+  --coperchio-neutro: #a9b7c3;
+  --fuoco: #0b57c4;
+
+  /* Colori dei bidoni: corpo e coperchio. Il testo sopra è sempre scuro. */
+  --su-colore: #14202b;
+  --umido: #ffa733;          --umido-c: #dd7f06;
+  --carta: #8fcdf6;          --carta-c: #4f9fd4;
+  --plastica: #ffe044;       --plastica-c: #dfb304;
+  --verde: #83d27e;          --verde-c: #4ea24c;
+  --indifferenziato: #bdc5cc; --indifferenziato-c: #8a96a1;
+
+  --barra: calc(5.5rem + env(safe-area-inset-bottom));
+  --nome-max: 4.6rem;
+  --disegno-min: 4.5rem;
+  --lato: max(1.1rem, env(safe-area-inset-left), env(safe-area-inset-right), calc((100vw - 28rem) / 2));
+}
+[data-tema="scuro"] {
+  color-scheme: dark;
+  --fondo: #0e1822;
+  --piano: #1c2a38;
+  --testo: #f1f5f8;
+  --testo-2: #b4c2ce;
+  --bordo: #8797a5;
+  --coperchio-neutro: #3d5164;
+  --fuoco: #8cc4ff;
+  --umido: #f59d2a;          --umido-c: #b96a05;
+  --carta: #82c2ec;          --carta-c: #3f86b7;
+  --plastica: #f3d233;       --plastica-c: #b99404;
+  --verde: #78c673;          --verde-c: #3f8a3d;
+  --indifferenziato: #b0b9c1; --indifferenziato-c: #75818c;
 }
 
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
 
-html { font-size: 112.5%; -webkit-text-size-adjust: 100%; }
+html { font-size: 112.5%; -webkit-text-size-adjust: 100%; background: var(--fondo); }
 body {
-  font-family: Archivo, system-ui, sans-serif;
-  line-height: 1.35;
-  color: var(--inchiostro);
-  background: #fff;
+  font-family: Atkinson, system-ui, sans-serif;
+  line-height: 1.3;
+  color: var(--testo);
+  background: var(--fondo);
+  transition: background-color .25s, color .25s;
 }
+main { padding: 0 var(--lato); }
 
-[data-rifiuto="UMIDO"] { background: var(--umido); }
-[data-rifiuto="CARTA"] { background: var(--carta); }
-[data-rifiuto="PLASTICA"] { background: var(--plastica); }
-[data-rifiuto="VERDE"] { background: var(--verde); }
-[data-rifiuto="INDIFFERENZIATO"] { background: var(--indifferenziato); }
+/* Icone: contorno scuro e interno bianco, leggibili su tutti i colori e in entrambi i temi */
+.p { fill: #fff; stroke: var(--su-colore); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
+.l { fill: none; stroke: var(--su-colore); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
+.s { fill: var(--su-colore); }
 
+[data-rifiuto="UMIDO"] { --corpo: var(--umido); --coperchio: var(--umido-c); }
+[data-rifiuto="CARTA"] { --corpo: var(--carta); --coperchio: var(--carta-c); }
+[data-rifiuto="PLASTICA"] { --corpo: var(--plastica); --coperchio: var(--plastica-c); }
+[data-rifiuto="VERDE"] { --corpo: var(--verde); --coperchio: var(--verde-c); }
+[data-rifiuto="INDIFFERENZIATO"] { --corpo: var(--indifferenziato); --coperchio: var(--indifferenziato-c); }
+
+/* Primo schermo: data, bidone e pulsante stanno sempre insieme; sotto spunta il titolo dell'elenco */
+#schermo {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - var(--barra) - 2.9rem);
+  min-height: calc(100svh - var(--barra) - 2.9rem);
+  padding-top: calc(.8rem + env(safe-area-inset-top));
+}
 #prova {
-  padding: calc(.5rem + env(safe-area-inset-top)) var(--margine) .5rem;
-  background: #000;
-  color: #fff;
-  font-weight: 600;
+  margin-bottom: .6rem;
+  padding: .3rem .8rem;
+  border-radius: .6rem;
+  background: var(--testo);
+  color: var(--fondo);
+  font-weight: 700;
 }
+header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+#oggi { font-size: 1.05rem; line-height: 1.15; }
+#oggi b { display: block; font-size: 1.55rem; font-weight: 750; }
 
-/* Riquadro principale: tutto il colore del rifiuto, da bordo a bordo */
-.fascia { padding: 0 var(--margine); }
-.fascia:first-child { padding-top: calc(1.25rem + env(safe-area-inset-top)); }
-.fascia:last-child { padding-bottom: 1.4rem; }
-.oggi { font-size: 1.1rem; margin-bottom: 1.1rem; }
-.azione { display: block; font-size: 1.75rem; font-weight: 700; line-height: 1.15; }
-.parola {
-  display: block;
-  margin: .4rem 0 .8rem;
-  font-weight: 850;
-  line-height: .95;
-  white-space: nowrap;
-}
-.parola > span { display: inline-block; }
-.dettaglio { font-size: 1.25rem; max-width: 26em; }
-.dettaglio + .dettaglio { margin-top: .4rem; }
-.dettaglio strong { font-weight: 750; }
+#principale { flex: 1; display: flex; padding: 1.1rem .3rem 0; }
 
-.prossimo { margin-top: 1.5rem; }
-.prossimo p { font-size: 1.25rem; margin-bottom: .5rem; }
-.prossimo strong { font-weight: 750; }
-
-.etichetta {
-  display: inline-block;
-  padding: .45rem .8rem;
-  font-size: 1.35rem;
-  font-weight: 800;
-  font-stretch: 85%;
-  line-height: 1.2;
-}
-
-/* Prossime sere: come le celle del calendario stampato */
-#elenco { border-top: 4px solid #000; padding-top: 1.1rem; }
-#elenco h2 { padding: 0 var(--margine) .75rem; font-size: 1.5rem; font-weight: 750; line-height: 1.2; }
-#sere { list-style: none; padding: 0; }
-#sere li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
-  min-height: 4.1rem;
-  padding-left: var(--margine);
-  border-top: 1px solid #767676;
-}
-#sere li:last-child { border-bottom: 1px solid #767676; }
-.quando { align-self: center; padding: .5rem .5rem .5rem 0; line-height: 1.25; }
-.quando b { display: block; font-size: 1.15rem; font-weight: 750; }
-.cosa { display: flex; flex-direction: column; }
-.cosa span {
+.bidone {
   flex: 1;
   display: flex;
-  align-items: center;
-  padding: .4rem .7rem;
-  font-size: clamp(1rem, 5.2vw, 1.25rem);
-  font-weight: 800;
-  font-stretch: 70%;
+  flex-direction: column;
+  max-height: 34rem;
+  min-width: 0;
+  color: var(--su-colore);
 }
-.cosa .vuoto { font-weight: 450; font-stretch: 100%; }
-.fonte { padding: 1.25rem var(--margine) 2rem; }
+.coperchio {
+  position: relative;
+  flex: none;
+  height: 1.35rem;
+  margin: .5rem -.3rem .3rem;
+  border-radius: 1rem 1rem .4rem .4rem;
+  background: var(--coperchio);
+}
+.coperchio::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 4.5rem;
+  height: .5rem;
+  margin-left: -2.25rem;
+  border-radius: .5rem .5rem 0 0;
+  background: var(--coperchio);
+}
+.corpo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: .5rem .5rem 2.2rem 2.2rem;
+}
+.scomparto {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.1rem 1rem 1.25rem;
+  background: var(--corpo);
+  text-align: center;
+}
+.azione { display: block; font-size: 1.55rem; font-weight: 650; line-height: 1.15; }
+.disegno {
+  position: relative;
+  flex: 1 1 var(--disegno-min);
+  width: 100%;
+  min-height: var(--disegno-min);
+  max-height: 13rem;
+  margin: .7rem 0 .5rem;
+}
+.disegno svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.nome {
+  display: block;
+  /* --n = numero di lettere: la parola più lunga entra sempre, quelle corte sono grandissime */
+  font-size: 2rem;
+  font-size: min(var(--nome-max), calc((min(100vw, 30.2rem) - 5rem) / (var(--n) * .56)));
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -.01em;
+}
+.nota { margin-top: .5rem; font-size: 1.15rem; line-height: 1.25; }
+
+/* Più rifiuti nella stessa sera: uno scomparto per ciascuno, tutti visibili */
+.piu .titolo-piu { padding: .9rem 1rem .8rem; background: var(--piano); color: var(--testo); text-align: center; }
+.piu .scomparto { flex-direction: row; justify-content: flex-start; gap: 1rem; padding: .8rem 1.1rem; text-align: left; }
+.piu .disegno { flex: none; width: 5rem; height: 5rem; min-height: 0; margin: 0; }
+.piu .nome { font-size: min(2.6rem, calc((min(100vw, 30.2rem) - 10.4rem) / (var(--n) * .53))); }
+.piu .nota { margin: 0; padding: .7rem 1rem 1.1rem; background: var(--piano); color: var(--testo); text-align: center; }
+
+/* Nessuna raccolta: bidone neutro */
+.neutro { --coperchio: var(--coperchio-neutro); --corpo: var(--piano); color: var(--testo); }
+.neutro .disegno { flex-basis: 3.2rem; min-height: 3.2rem; max-height: 7rem; color: var(--testo-2); }
+.neutro .nome { font-size: min(2.9rem, calc((min(100vw, 30.2rem) - 5rem) / (var(--n) * .53))); }
+.neutro .azione + .nome { margin-top: .2rem; }
+.volta { width: 100%; margin-top: 1.1rem; padding: .8rem; border-radius: 1.2rem; background: var(--fondo); text-align: left; }
+.volta > p { margin-bottom: .5rem; font-size: 1.1rem; }
+
+/* Voce compatta: bidone piccolo, giorno, nome */
+.voce { display: flex; align-items: center; gap: .9rem; }
+.mini { flex: none; width: 3.3rem; }
+.mini::before {
+  content: "";
+  display: block;
+  height: .5rem;
+  margin: 0 -.15rem .15rem;
+  border-radius: .4rem .4rem .15rem .15rem;
+  background: var(--coperchio);
+}
+.mini span { display: block; padding: .3rem .45rem .4rem; border-radius: .2rem .2rem .85rem .85rem; background: var(--corpo); }
+.mini svg { display: block; width: 100%; height: 2.3rem; }
+.voce .quando { font-size: 1.05rem; line-height: 1.2; }
+.voce .cosa { display: block; font-size: 1.4rem; font-weight: 750; line-height: 1.15; }
+
+#prossimi { padding-top: 1rem; }
+#prossimi h2 { margin-bottom: .7rem; font-size: 1.35rem; font-weight: 750; line-height: 1.2; }
+#lista { display: grid; gap: .6rem; padding: 0; list-style: none; }
+#lista .voce { padding: .7rem 1rem; border-radius: 1.2rem; background: var(--piano); }
+#lista .vuota { padding: .35rem 1rem; color: var(--testo-2); font-size: 1.05rem; }
+#fonte { padding: 1.4rem 0; color: var(--testo-2); }
 
 #comandi {
   position: sticky;
   bottom: 0;
   display: flex;
-  gap: .75rem;
-  padding: .75rem var(--margine) calc(.75rem + env(safe-area-inset-bottom));
-  background: #fff;
-  border-top: 1px solid #767676;
+  gap: .7rem;
+  height: var(--barra);
+  padding: .75rem var(--lato) calc(.95rem + env(safe-area-inset-bottom));
+  background: var(--fondo);
+  box-shadow: 0 -.6rem .8rem var(--fondo);
 }
-#comandi > * { flex: 1; min-height: 3.6rem; }
+#comandi > * { flex: 1; }
 button, .scegli {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: .5rem .75rem;
-  border: 3px solid #000;
-  border-radius: .5rem;
-  background: #000;
-  color: #fff;
-  font: 750 1.25rem/1.15 Archivo, system-ui, sans-serif;
+  padding: .4rem .9rem;
+  border: 0;
+  border-radius: 1.2rem;
+  background: var(--testo);
+  color: var(--fondo);
+  font: 700 1.3rem/1.1 Atkinson, system-ui, sans-serif;
   text-align: center;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .15s;
 }
-#torna { background: #fff; color: #000; }
+button:active, .scegli:active { transform: scale(.97); }
+.chiaro { background: var(--piano); color: var(--testo); box-shadow: inset 0 0 0 2px var(--bordo); }
+#apri-tema { flex: none; gap: .5rem; min-height: 3rem; font-size: 1.1rem; }
+#apri-tema svg { width: 1.4rem; height: 1.4rem; }
+
 .scegli { position: relative; }
 /* Il campo data vero sta sopra il pulsante, invisibile: così si apre il calendario del telefono */
 .scegli input {
@@ -136,6 +237,57 @@ button, .scegli {
   font-size: 1.25rem;
   cursor: pointer;
 }
-button:focus-visible, .scegli:focus-within { outline: 4px solid #0a58d0; outline-offset: 3px; }
+button:focus-visible, .scegli:focus-within { outline: 4px solid var(--fuoco); outline-offset: 3px; }
 
-@media (max-height: 30rem) { #comandi { position: static; } }
+dialog {
+  width: min(100vw - 1.5rem, 26rem);
+  max-width: none;
+  margin: auto auto calc(.75rem + env(safe-area-inset-bottom));
+  padding: 1.2rem;
+  border: 0;
+  border-radius: 1.8rem;
+  background: var(--fondo);
+  color: var(--testo);
+}
+dialog::backdrop { background: rgb(5 12 20 / .6); }
+dialog h2 { margin-bottom: .8rem; font-size: 1.4rem; font-weight: 750; }
+dialog button { width: 100%; min-height: 4rem; justify-content: flex-start; gap: 1rem; background: var(--piano); color: var(--testo); text-align: left; }
+dialog button + button { margin-top: .6rem; }
+dialog button svg { flex: none; width: 1.8rem; height: 1.8rem; }
+dialog small { display: block; margin-top: .15rem; font-size: 1.05rem; font-weight: 450; color: var(--testo-2); }
+dialog [aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--testo); }
+dialog [aria-pressed="true"]::after { content: "✓"; margin-left: auto; font-size: 1.6rem; }
+
+/* Un solo movimento: il coperchio si apre, il rifiuto entra, il coperchio si chiude */
+@keyframes coperchio { 0%, 45% { transform: rotate(-7deg); } 100% { transform: none; } }
+@keyframes entra { from { transform: translateY(-1.8rem); } to { transform: none; } }
+@keyframes sale { from { transform: translateY(2rem); opacity: 0; } to { transform: none; opacity: 1; } }
+.raccolta .coperchio { transform-origin: 0 100%; animation: coperchio .65s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+.raccolta .disegno svg { animation: entra .45s cubic-bezier(.2, .8, .3, 1) backwards; }
+dialog[open] { animation: sale .2s ease-out; }
+
+/* Telefoni bassi: stessa card, più raccolta, sempre tutta nel primo schermo */
+@media (max-height: 38rem) {
+  :root { --barra: calc(4.6rem + env(safe-area-inset-bottom)); --nome-max: 3.6rem; --disegno-min: 3.4rem; }
+  #schermo { padding-top: calc(.5rem + env(safe-area-inset-top)); }
+  #principale { padding-top: .6rem; }
+  #comandi { padding-top: .5rem; padding-bottom: calc(.7rem + env(safe-area-inset-bottom)); }
+  .coperchio { height: 1rem; }
+  .scomparto { padding: .8rem .9rem .9rem; }
+  .disegno { margin: .4rem 0 .3rem; }
+  .volta { margin-top: .7rem; padding: .6rem .8rem; }
+}
+@media (max-height: 31rem) {
+  html { font-size: 100%; }
+  :root { --nome-max: 3.1rem; --disegno-min: 2.8rem; }
+  .corpo { border-radius: .5rem .5rem 1.6rem 1.6rem; }
+  .nota { font-size: 1.1rem; }
+}
+
+/* Telefono di traverso o molto basso: la barra non deve coprire la card */
+@media (max-height: 25rem) {
+  #comandi { position: static; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
