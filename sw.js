@@ -1,10 +1,10 @@
 // A ogni modifica dell'app va aumentato il numero in CACHE: i telefoni scaricano tutto e si aggiornano da soli.
 // Offline: risponde subito dalla copia salvata e intanto la aggiorna per l'apertura successiva.
 const PREFISSO = 'raccolta-';
-const CACHE = `${PREFISSO}v2`;
+const CACHE = `${PREFISSO}v3`;
 const FILE = [
   './', 'stile.css', 'tema.js', 'app.js', 'logica.js', 'calendar.json', 'manifest.webmanifest',
-  'font/atkinson.woff2', 'icone/icona-180.png', 'icone/icona-192.png', 'icone/icona-512.png',
+  'font/atkinson.woff2', 'icone/bidone-180.png', 'icone/bidone-192.png', 'icone/bidone-512.png',
 ];
 
 self.addEventListener('install', e => {
